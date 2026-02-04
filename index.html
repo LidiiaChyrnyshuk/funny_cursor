@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ФОН + АНІМАЦІЯ */
+#sparks {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  touch-action: none;
+
+  /* фон ОДИН на весь екран */
+  background: linear-gradient(320deg, #b22ecc 15%, #2980b9 85%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+  <canvas id="sparks"></canvas>
+
+  <div class="content">
+    <h1>Hallo</h1>
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Deserunt, harum.</p>
+    <button>Click me</button>
+  </div>
+</div>
+  <script>
+
+// кількість іскор за рух
+const SPAWN_COUNT = 6;
+
+// розмір іскор
+const SIZE_MIN = 0.002;
+const SIZE_MAX = 2;
+
+// швидкість розльоту
+const SPEED = 4;
+
+// як швидко зникають (менше = довше)
+const LIFE_DECAY = 0.00015;
+
+// максимальна кількість іскор (оптимізація)
+const MAX_SPARKS = 300;
+
+// палітра бренду
+const COLORS = [
+  '#A370FF',
+  '#B0FF70',
+  '#FFF170',
+  '#FFA770'
+];
+
+
+const canvas = document.getElementById('sparks');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const sparks = [];
+
+/* створення іскор */
+
+function spawnSparks(x, y) {
+  for (let i = 0; i < SPAWN_COUNT; i++) {
+
+    // ліміт для продуктивності
+    if (sparks.length >= MAX_SPARKS) {
+      sparks.shift();
+    }
+
+    sparks.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * SPEED,
+      vy: (Math.random() - 0.5) * SPEED,
+      life: 1,
+      size:
+        Math.random() * (SIZE_MAX - SIZE_MIN) + SIZE_MIN,
+      color:
+        COLORS[Math.floor(Math.random() * COLORS.length)]
+    });
+  }
+}
+
+
+
+window.addEventListener('pointermove', (e) => {
+  spawnSparks(e.clientX, e.clientY);
+});
+
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+
+    s.x += s.vx;
+    s.y += s.vy;
+    s.life -= LIFE_DECAY;
+
+    ctx.globalAlpha = s.life;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fillStyle = s.color;
+    ctx.fill();
+
+    if (s.life <= 0) {
+      sparks.splice(i, 1);
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+  </script>
+</body>
+</html>
